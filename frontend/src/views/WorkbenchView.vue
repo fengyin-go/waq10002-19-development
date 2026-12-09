@@ -48,15 +48,29 @@
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
-          <td>{{ row.status }}</td>
+          <td>
+            {{ row.status }}
+            <button
+              v-if="meta.key === 'corrosion' && row['登记编号']"
+              class="recheck-badge"
+              type="button"
+              :class="recheckStateOf(String(row['登记编号'])).cls"
+              :data-testid="`recheck-open-${row.id}`"
+              :data-origin="String(row['登记编号'])"
+              @click="openRecheck(row)"
+            >
+              {{ recheckStateOf(String(row['登记编号'])).label }}
+            </button>
+          </td>
           <td class="row-actions">
             <button
               v-for="action in meta.actions"
               :key="action"
               class="link"
+              :class="{ 'recheck-primary-action': meta.key === 'corrosion' && action === '复验确认' }"
               type="button"
               :data-testid="`action-${row.id}-${action}`"
-              @click="runAction(action, row)"
+              @click="onRowAction(action, row)"
             >
               {{ action }}
             </button>
@@ -86,6 +100,21 @@
       </form>
     </div>
 
+    <RecheckDialog
+      v-if="recheckCorrId !== null"
+      :corr-id="recheckCorrId"
+      :tick="recheckTick"
+      @close="recheckCorrId = null"
+      @settled="onRecheckSettled"
+      @request-completion="onRequestCompletion"
+    />
+    <CompletionDialog
+      v-if="completionOpen"
+      :preset="completionPreset"
+      @close="completionOpen = false"
+      @saved="onCompletionSaved"
+    />
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -103,6 +132,9 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import { recheckIndex } from '@/api/recheck-service'
+import CompletionDialog, { type CompletionPreset } from '@/components/CompletionDialog.vue'
+import RecheckDialog from '@/components/RecheckDialog.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -115,6 +147,75 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+
+// 腐蚀复验续办 / 维修完工补报的弹窗状态
+const recheckCorrId = ref<number | null>(null)
+const recheckTick = ref(0)
+const completionOpen = ref(false)
+const completionPreset = ref<CompletionPreset | null>(null)
+const recheckStateMap = ref<{
+  results: Record<string, { receiptNo?: string; resultNo?: string }>
+  todos: Record<string, { reasons?: string[] }>
+}>({ results: {}, todos: {} })
+
+function recheckStateOf(originCode: string): { label: string; cls: string } {
+  if (recheckStateMap.value.results[originCode]) {
+    return { label: '复验已办成', cls: 'is-done' }
+  }
+  if (recheckStateMap.value.todos[originCode]) {
+    return { label: '复验待核对', cls: 'is-todo' }
+  }
+  return { label: '办理复验', cls: 'is-open' }
+}
+
+async function refreshRecheckIndex() {
+  if (props.moduleKey !== 'corrosion') return
+  try {
+    recheckStateMap.value = recheckIndex()
+  } catch {
+    // 索引仅用于列表角标，失败不阻断主流程
+  }
+}
+
+function openRecheck(row: EntryRow) {
+  errorMessage.value = ''
+  recheckCorrId.value = Number(row.id)
+}
+
+function onRowAction(action: string, row: EntryRow) {
+  // 腐蚀评估的确认类动作统一进入「原单复验办理」，由领域核对决定能否推进；
+  // 维修登记的「完工补报」打开补报表单，而不是走状态流转。
+  if (props.moduleKey === 'corrosion' && (action === '复验确认' || action === '确认记录')) {
+    openRecheck(row)
+    return
+  }
+  if (props.moduleKey === 'repair' && action === '完工补报') {
+    completionPreset.value = {
+      code: String(row['维修编号'] ?? ''),
+      side: String(row['位置方位'] ?? row['维修内容'] ?? ''),
+    }
+    completionOpen.value = true
+    return
+  }
+  void runAction(action, row)
+}
+
+function onRecheckSettled() {
+  void reload()
+  void refreshRecheckIndex()
+}
+
+function onRequestCompletion(preset: { code: string; side: string }) {
+  completionPreset.value = { code: preset.code, side: preset.side }
+  completionOpen.value = true
+}
+
+async function onCompletionSaved(_code: string) {
+  completionOpen.value = false
+  recheckTick.value += 1
+  await reload()
+  await refreshRecheckIndex()
+}
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -190,5 +291,8 @@ async function reload() {
   }
 }
 
-onMounted(reload)
+onMounted(() => {
+  void reload()
+  void refreshRecheckIndex()
+})
 </script>

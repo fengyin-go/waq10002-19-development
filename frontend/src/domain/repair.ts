@@ -4,10 +4,10 @@ export const MODULE = 'repair'
 export const ENTITY = '维修登记'
 export const NAME = '维修登记'
 export const OPERATION_TERM = "下达维修"
-export const FIELDS = ["维修编号", "维修内容", "下达时刻", "登记编号", "负责人", "生效版本", "附注"]
+export const FIELDS = ["维修编号", "维修内容", "下达时刻", "登记编号", "负责人", "生效版本", "附注", "位置方位", "完工回执编号", "实际完工时间", "完工补报时间"]
 export const REQUIRED_FIELDS = ["维修编号", "维修内容", "下达时刻"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
-export const ACTION_RULES: Record<string, string> = {"下达维修": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
+export const ACTION_RULES: Record<string, string> = {"下达维修": "已确认", "完工补报": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
 
 export function validate(values: Record<string, string>): string[] {
   return REQUIRED_FIELDS.filter((field) => !values[field]?.trim())

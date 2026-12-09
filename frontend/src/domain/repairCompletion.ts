@@ -1,0 +1,31 @@
+import type { EntryRow } from '@/data/types'
+
+export const MODULE = 'repairCompletion'
+export const ENTITY = '完工补报回执'
+export const NAME = '维修完工补报'
+export const OPERATION_TERM = "确认回执"
+export const FIELDS = ["补报编号", "维修编号", "位置方位", "完工回执编号", "实际完工时间", "补报时间", "补报人", "附注"]
+export const REQUIRED_FIELDS = ["维修编号", "完工回执编号", "实际完工时间"]
+export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
+export const ACTION_RULES: Record<string, string> = {"确认回执": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
+
+export function validate(values: Record<string, string>): string[] {
+  return REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
+}
+
+export function actionTarget(action: string): string | undefined {
+  return ACTION_RULES[action]
+}
+
+export function domainSnapshot(rows: EntryRow[]) {
+  return {
+    module: MODULE,
+    entity: ENTITY,
+    artifact: `${ENTITY}状态记录`,
+    count: rows.length,
+    abnormal: rows.filter((row) => row.abnormal).length,
+    byStatus: Object.fromEntries(
+      STATUS_ORDER.map((status) => [status, rows.filter((row) => row.status === status).length]),
+    ),
+  }
+}

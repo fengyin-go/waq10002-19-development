@@ -253,3 +253,23 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* 腐蚀复验续办角标与主操作 */
+.recheck-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px solid #cfdbd5;
+  background: #eef4f0;
+  color: #173c32;
+  font-size: 11.5px;
+  line-height: 1.7;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.recheck-badge.is-open { background: #e8f0fe; border-color: #b6cdfb; color: #1f4fa8; }
+.recheck-badge.is-todo { background: #fef3c7; border-color: #f3d27a; color: #8a5a00; }
+.recheck-badge.is-done { background: #dcfce7; border-color: #86efac; color: #166534; }
+.recheck-primary-action { font-weight: 700; }
+.recheck-primary-action::after { content: " →"; }

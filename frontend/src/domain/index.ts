@@ -4,7 +4,9 @@ import * as finding from './finding'
 import * as leak from './leak'
 import * as pressure from './pressure'
 import * as corrosion from './corrosion'
+import * as corrosionRecheck from './corrosionRecheck'
 import * as repair from './repair'
+import * as repairCompletion from './repairCompletion'
 import * as cathodic from './cathodic'
 import * as valve from './valve'
 import * as marker from './marker'
@@ -24,7 +26,9 @@ const DOMAINS = {
   leak,
   pressure,
   corrosion,
+  corrosionRecheck,
   repair,
+  repairCompletion,
   cathodic,
   valve,
   marker,

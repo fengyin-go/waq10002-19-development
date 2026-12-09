@@ -1,0 +1,16 @@
+<!doctype html><html><body><script>
+window.__bench = (blob) => {
+  const t = [];
+  for (let k=0;k<5;k++){
+    const t0 = performance.now();
+    const parsed = JSON.parse(blob);
+    const t1 = performance.now();
+    const s = JSON.stringify(parsed);
+    const t2 = performance.now();
+    localStorage.setItem('pipeline-patrol:entries', s);
+    const t3 = performance.now();
+    t.push({parse: t1-t0, stringify: t2-t1, setItem: t3-t2, total: t3-t0});
+  }
+  return t;
+};
+</script></body></html>

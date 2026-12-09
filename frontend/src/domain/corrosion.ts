@@ -3,11 +3,11 @@ import type { EntryRow } from '@/data/types'
 export const MODULE = 'corrosion'
 export const ENTITY = '腐蚀评估'
 export const NAME = '腐蚀评估'
-export const OPERATION_TERM = "确认记录"
-export const FIELDS = ["评估位置", "腐蚀等级", "检测方法", "登记编号", "负责人", "生效版本", "附注"]
+export const OPERATION_TERM = "复验确认"
+export const FIELDS = ["评估位置", "腐蚀等级", "检测方法", "登记编号", "负责人", "生效版本", "附注", "关联维修编号", "位置方位", "复验时间", "复验结论", "复测读数", "复验员"]
 export const REQUIRED_FIELDS = ["评估位置", "腐蚀等级", "检测方法"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
-export const ACTION_RULES: Record<string, string> = {"确认记录": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
+export const ACTION_RULES: Record<string, string> = {"复验确认": "已确认", "确认记录": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
 
 export function validate(values: Record<string, string>): string[] {
   return REQUIRED_FIELDS.filter((field) => !values[field]?.trim())
